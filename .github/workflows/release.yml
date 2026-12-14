@@ -1,0 +1,43 @@
+name: Release Foundry Module
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read module version
+        id: meta
+        run: |
+          VERSION=$(jq -r '.version' module.json)
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Build module zip
+        run: |
+          zip -r pf2e-combat-ease.zip module.json README.md lang scripts styles templates
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" module.json pf2e-combat-ease.zip --clobber
+          else
+            gh release create "$TAG" module.json pf2e-combat-ease.zip \
+              --title "PF2e Combat Ease ${TAG}" \
+              --notes "Foundry VTT v14 (PF2e) module release ${TAG}."
+          fi

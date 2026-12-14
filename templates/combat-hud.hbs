@@ -1,0 +1,256 @@
+<div class="pce-root">
+  {{#unless hasActor}}
+    <div class="pce-empty-state">
+      <i class="fa-solid fa-swords"></i>
+      <span>{{localize "PF2E_COMBAT_EASE.UI.NoToken"}}</span>
+    </div>
+  {{else}}
+    <!-- Header: Active Fighter + Quick Actions -->
+    <header class="pce-header">
+      <div class="pce-actor">
+        <img class="pce-actor-img" src="{{actor.img}}" alt="{{actor.name}}" />
+        <div class="pce-actor-meta">
+          <div class="pce-actor-name" title="{{actor.name}}">{{actor.name}}</div>
+          <div class="pce-actor-sub">
+            <button
+              type="button"
+              class="pce-mode-pill"
+              data-action="toggleFilterMode"
+              title="{{localize 'PF2E_COMBAT_EASE.Settings.FilterMode.Hint'}}"
+            >
+              <i class="fa-solid fa-bag-shopping"></i>
+              <span>{{filterModeLabel}}</span>
+            </button>
+            {{#if stowedFilteredCount}}
+              <span class="pce-bag-count" title="{{localize 'PF2E_COMBAT_EASE.UI.StowedFilteredHint' count=stowedFilteredCount}}">
+                <i class="fa-solid fa-ban"></i> {{stowedFilteredCount}}
+              </span>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+      <div class="pce-header-tools">
+        <button type="button" class="pce-btn pce-btn-accent" data-action="targetNearest" title="{{localize 'PF2E_COMBAT_EASE.UI.TargetNearest'}}">
+          <i class="fa-solid fa-crosshairs"></i>
+        </button>
+        <button type="button" class="pce-btn" data-action="clearTargets" {{#unless targets.length}}disabled{{/unless}} title="{{localize 'PF2E_COMBAT_EASE.UI.ClearTargets'}}">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Current Targets Strip -->
+    <section class="pce-section pce-targets-section">
+      <div class="pce-section-title">
+        <span><i class="fa-solid fa-bullseye"></i> {{localize "PF2E_COMBAT_EASE.UI.Targets"}} ({{targets.length}})</span>
+        <div class="pce-quick-preview-tools">
+          <button
+            type="button"
+            class="pce-mini-btn {{#if isQuickSplashPinned}}is-active{{/if}}"
+            data-action="pinPreview"
+            data-preview-kind="quick-splash"
+            title="{{localize 'PF2E_COMBAT_EASE.UI.QuickPreviewSplash'}}"
+          >
+            <i class="fa-solid fa-burst"></i> {{splashRadius}}{{localize "PF2E_COMBAT_EASE.UI.FeetShort"}}
+          </button>
+          <button
+            type="button"
+            class="pce-mini-btn {{#if isQuickChainPinned}}is-active{{/if}}"
+            data-action="pinPreview"
+            data-preview-kind="quick-chain"
+            title="{{localize 'PF2E_COMBAT_EASE.UI.QuickPreviewChain'}}"
+          >
+            <i class="fa-solid fa-bolt"></i> {{chainHopRadius}}{{localize "PF2E_COMBAT_EASE.UI.FeetShort"}}
+          </button>
+        </div>
+      </div>
+
+      {{#if targets.length}}
+        <div class="pce-chip-row">
+          {{#each targets}}
+            <div class="pce-target-chip pce-relation-{{relation}}" data-hover-token-id="{{id}}">
+              <img src="{{img}}" alt="{{name}}" />
+              <span class="pce-chip-name">{{name}}</span>
+              {{#if distanceFormatted}}
+                <span class="pce-chip-dist">{{distanceFormatted}}</span>
+              {{/if}}
+              <button type="button" class="pce-chip-remove" data-action="toggleTarget" data-token-id="{{id}}" title="{{localize 'PF2E_COMBAT_EASE.UI.ClearTargets'}}">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          {{/each}}
+        </div>
+      {{/if}}
+    </section>
+
+    <!-- Active Preview Box (Splash / Chain / Area) -->
+    <section class="pce-preview-slot">
+      {{{previewHtml}}}
+    </section>
+
+    <!-- Automatic Attack List (Never from bags) -->
+    <section class="pce-section">
+      <div class="pce-section-title">
+        <span><i class="fa-solid fa-khanda"></i> {{localize "PF2E_COMBAT_EASE.UI.Attacks"}} ({{strikes.length}})</span>
+      </div>
+
+      {{#if strikes.length}}
+        <div class="pce-attack-list">
+          {{#each strikes}}
+            <div
+              class="pce-attack-row {{#if needsDraw}}is-worn{{/if}} {{#if isSplash}}is-splash{{/if}}"
+              {{#if isSplash}}data-hover-preview="strike:{{id}}"{{/if}}
+            >
+              <img class="pce-row-icon" src="{{img}}" alt="{{label}}" />
+              <div class="pce-row-info">
+                <div class="pce-row-name">
+                  <span>{{label}}</span>
+                  {{#if isSplash}}
+                    <span class="pce-badge pce-badge-splash">
+                      <i class="fa-solid fa-flask"></i> {{localize "PF2E_COMBAT_EASE.UI.SplashBadge" radius=splashRadius}}
+                    </span>
+                  {{/if}}
+                  {{#if needsDraw}}
+                    <span class="pce-badge pce-badge-worn">{{localize "PF2E_COMBAT_EASE.UI.WornHint"}}</span>
+                  {{/if}}
+                </div>
+                {{#if traits.length}}
+                  <div class="pce-traits">
+                    {{#each traits}}
+                      <span class="pce-trait">{{this}}</span>
+                    {{/each}}
+                    {{#if rangeFeet}}
+                      <span class="pce-trait">{{rangeFeet}} {{localize "PF2E_COMBAT_EASE.UI.FeetShort"}}</span>
+                    {{/if}}
+                  </div>
+                {{/if}}
+              </div>
+
+              <div class="pce-row-actions">
+                {{#if needsDraw}}
+                  <button
+                    type="button"
+                    class="pce-draw-btn"
+                    data-action="drawItem"
+                    data-item-id="{{itemId}}"
+                  >
+                    {{localize "PF2E_COMBAT_EASE.UI.DrawItem"}}
+                  </button>
+                {{else}}
+                  {{#if isSplash}}
+                    <button
+                      type="button"
+                      class="pce-pin-btn {{#if isPinned}}is-active{{/if}}"
+                      data-action="pinPreview"
+                      data-preview-kind="strike"
+                      data-strike-id="{{id}}"
+                      title="{{#if isPinned}}{{localize 'PF2E_COMBAT_EASE.UI.UnpinPreview'}}{{else}}{{localize 'PF2E_COMBAT_EASE.UI.PinPreview'}}{{/if}}"
+                    >
+                      <i class="fa-solid fa-eye"></i>
+                    </button>
+                  {{/if}}
+                  <div class="pce-map-group">
+                    {{#each variants}}
+                      <button
+                        type="button"
+                        class="pce-map-btn {{#if isPrimaryVariant}}is-primary{{/if}}"
+                        data-action="rollStrike"
+                        data-strike-id="{{../id}}"
+                        data-variant-index="{{index}}"
+                        title="{{title}}"
+                      >
+                        {{label}}
+                      </button>
+                    {{/each}}
+                  </div>
+                {{/if}}
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      {{else}}
+        <div class="pce-muted">{{localize "PF2E_COMBAT_EASE.UI.NoReadyAttacks"}}</div>
+      {{/if}}
+    </section>
+
+    <!-- Combat / Chain / AoE Spells -->
+    {{#if spells.length}}
+      <section class="pce-section">
+        <div class="pce-section-title">
+          <span><i class="fa-solid fa-wand-sparkles"></i> {{localize "PF2E_COMBAT_EASE.UI.SpellsSection"}} ({{spells.length}})</span>
+        </div>
+        <div class="pce-spell-list">
+          {{#each spells}}
+            <div
+              class="pce-spell-row {{#if isChain}}is-chain{{/if}} {{#if isArea}}is-area{{/if}}"
+              {{#if hasPreview}}data-hover-preview="spell:{{id}}"{{/if}}
+            >
+              <img class="pce-row-icon" src="{{img}}" alt="{{name}}" />
+              <div class="pce-row-info">
+                <div class="pce-row-name">
+                  <span>{{name}}</span>
+                  {{#if isChain}}
+                    <span class="pce-badge pce-badge-chain"><i class="fa-solid fa-bolt"></i> {{chainHopFeet}} {{localize "PF2E_COMBAT_EASE.UI.FeetShort"}}</span>
+                  {{else if isArea}}
+                    <span class="pce-badge pce-badge-area"><i class="fa-solid fa-circle-dot"></i> {{areaShape}} {{areaRadius}}</span>
+                  {{/if}}
+                </div>
+              </div>
+              <div class="pce-row-actions">
+                {{#if hasPreview}}
+                  <button
+                    type="button"
+                    class="pce-pin-btn {{#if isPinned}}is-active{{/if}}"
+                    data-action="pinPreview"
+                    data-preview-kind="spell"
+                    data-spell-id="{{id}}"
+                    title="{{#if isPinned}}{{localize 'PF2E_COMBAT_EASE.UI.UnpinPreview'}}{{else}}{{localize 'PF2E_COMBAT_EASE.UI.PinPreview'}}{{/if}}"
+                  >
+                    <i class="fa-solid fa-eye"></i>
+                  </button>
+                {{/if}}
+                <button
+                  type="button"
+                  class="pce-cast-btn"
+                  data-action="castSpell"
+                  data-spell-id="{{id}}"
+                >
+                  {{localize "PF2E_COMBAT_EASE.UI.CastSpell"}}
+                </button>
+              </div>
+            </div>
+          {{/each}}
+        </div>
+      </section>
+    {{/if}}
+
+    <!-- Quick Target Strip -->
+    <section class="pce-section">
+      <div class="pce-section-title">
+        <span><i class="fa-solid fa-users-viewfinder"></i> {{localize "PF2E_COMBAT_EASE.UI.QuickTargets"}} ({{nearbyTargets.length}})</span>
+      </div>
+
+      {{#if nearbyTargets.length}}
+        <div class="pce-quick-target-grid">
+          {{#each nearbyTargets}}
+            <button
+              type="button"
+              class="pce-qt-btn pce-relation-{{relation}} {{#if isTargeted}}is-targeted{{/if}}"
+              data-action="toggleTarget"
+              data-token-id="{{id}}"
+              data-hover-token-id="{{id}}"
+            >
+              <img src="{{img}}" alt="{{name}}" />
+              <span class="pce-qt-name">{{name}}</span>
+              {{#if hasDistance}}
+                <span class="pce-qt-dist">{{distance}} {{localize "PF2E_COMBAT_EASE.UI.FeetShort"}}</span>
+              {{/if}}
+            </button>
+          {{/each}}
+        </div>
+      {{else}}
+        <div class="pce-muted">{{localize "PF2E_COMBAT_EASE.UI.NoVisibleTargets"}}</div>
+      {{/if}}
+    </section>
+  {{/unless}}
+</div>

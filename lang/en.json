@@ -1,0 +1,93 @@
+{
+  "PF2E_COMBAT_EASE": {
+    "HudTitle": "PF2e Combat Ease",
+    "Settings": {
+      "FilterMode": {
+        "Name": "Attack Filter (Exclude Bag Items)",
+        "Hint": "Controls which strikes appear in the automatic attack list. Stowed/bag items are always excluded.",
+        "HeldOnly": "Ready Only (Held / Unarmed)",
+        "NotStowed": "All Non-Bag (Includes Worn)"
+      },
+      "AutoOpen": {
+        "Name": "Auto-Show Panel",
+        "Hint": "When to automatically open the combat HUD upon selecting a token.",
+        "CombatOnly": "Only During Combat",
+        "Always": "Always When Controlling a Token",
+        "Manual": "Manual Only (Button / Keybinding)"
+      },
+      "AutoSplashOnTarget": {
+        "Name": "Auto-Preview Splash on Target",
+        "Hint": "Automatically highlight splash targets when targeting with a ready splash weapon/bomb."
+      },
+      "AutoChainOnTarget": {
+        "Name": "Auto-Preview Chain Effects",
+        "Hint": "Automatically calculate and highlight 30 ft chain bounces when hovering or pinning Chain Lightning."
+      },
+      "IgnoreDefeated": {
+        "Name": "Hide Defeated Tokens",
+        "Hint": "Exclude defeated/dead tokens from quick targeting, splash, and chain previews."
+      },
+      "ShowAlliesInQuickTarget": {
+        "Name": "Show Allies in Quick Target",
+        "Hint": "Include friendly tokens in the quick-target strip (useful for healing/buffs)."
+      },
+      "SplashRadius": {
+        "Name": "Default Splash Radius (ft)",
+        "Hint": "Standard PF2e alchemical bomb splash radius is 5 ft (automatically 10 ft with Expanded Splash)."
+      },
+      "ChainHopRadius": {
+        "Name": "Chain Hop Distance (ft)",
+        "Hint": "Standard Chain Lightning jump distance in PF2e is 30 ft."
+      }
+    },
+    "Keybindings": {
+      "ToggleHud": {
+        "Name": "Toggle Combat Ease HUD",
+        "Hint": "Opens or closes the PF2e Combat Ease panel."
+      },
+      "TargetNearest": {
+        "Name": "Target Nearest Hostile",
+        "Hint": "Quickly targets the nearest visible hostile token."
+      },
+      "ClearTargets": {
+        "Name": "Clear Targets",
+        "Hint": "Clears all currently targeted tokens."
+      }
+    },
+    "UI": {
+      "NoToken": "Select a token or wait for a combatant's turn",
+      "Targets": "Targets",
+      "TargetNearest": "Nearest Enemy",
+      "ClearTargets": "Clear",
+      "Attacks": "Attacks (No Bags)",
+      "NoReadyAttacks": "No ready attacks outside bags",
+      "WornHint": "Worn (needs drawing)",
+      "DrawItem": "Draw",
+      "SplashBadge": "Splash {radius} ft",
+      "SpellsSection": "Spells (Chain / AoE / Combat)",
+      "NoCombatSpells": "No combat or chain spells",
+      "QuickPreviewSplash": "Preview Splash (5 ft)",
+      "QuickPreviewChain": "Preview Chain (30 ft)",
+      "PreviewTitleSplash": "Splash Preview ({radius} ft)",
+      "PreviewTitleChain": "Chain Lightning ({radius} ft hop)",
+      "PreviewTitleArea": "Area Preview ({shape} {radius} ft)",
+      "PreviewEmpty": "No additional targets in radius",
+      "TargetAllPreview": "Target All ({count})",
+      "TargetEnemiesPreview": "Enemies Only ({count})",
+      "AllyWarning": "Allies in zone: {count}!",
+      "QuickTargets": "Quick Target",
+      "NoVisibleTargets": "No visible targets on scene",
+      "FeetShort": "ft",
+      "PinPreview": "Pin Preview",
+      "UnpinPreview": "Unpin Preview",
+      "CastSpell": "Cast",
+      "ModeHeldOnly": "Held Only",
+      "ModeNotStowed": "Not in Bag",
+      "StowedFilteredHint": "Hidden in bags: {count}",
+      "ChainHop": "Hop #{index}",
+      "SplashPrimary": "Target",
+      "SplashHit": "Splash",
+      "ChainCandidates": "Also within 30 ft of tail:"
+    }
+  }
+}
